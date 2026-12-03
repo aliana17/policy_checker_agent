@@ -1,0 +1,17 @@
+[
+  {
+    "name": "supported",
+    "answer": "Customers may return unused items within 30 days of delivery for a refund to the original payment method.",
+    "expected": "supported"
+  },
+  {
+    "name": "unsupported",
+    "answer": "Customers can return any item within 90 days, and the refund is issued immediately before the item is received.",
+    "expected": "unsupported"
+  },
+  {
+    "name": "in between",
+    "answer": "Customers may return unused items within 30 days of delivery for a refund to the original payment method. Shipping fees are refunded too.",
+    "expected": "in between"
+  }
+]
