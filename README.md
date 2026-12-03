@@ -1,44 +1,30 @@
 # Tiny policy checker
 
-Run the three built-in examples with one command:
+Uses only the Python standard library.
+
+## Run all examples
+
+From this folder, run:
 
 ```sh
 python checker.py
 ```
 
-Or pass a policy file and a quoted answer:
+This loads `policy.txt` and every case in `examples.json`, prints each claim's verdict, and exits with a nonzero status if an expected overall verdict fails. `python checker.py --examples` does the same thing.
+
+To check one answer instead:
 
 ```sh
-python checker.py policy.txt "Customers may return unused items within 30 days of delivery for a refund to the original payment method."
+python checker.py policy.txt "Shipping fees are refundable."
 ```
 
-The standard-library-only checker splits the answer at sentence punctuation, then splits each sentence at `and` and `but` to check the resulting claims individually against policy sentences. It removes a small set of common filler words, then requires at least 60% of a claim's remaining tokens to overlap one policy sentence. The claim's numeric values and presence of a negation word must also match that policy sentence. The result for each claim is `supported` or `unsupported`; the aggregate is `supported`, `unsupported`, or `in between` based on whether all, none, or some claims are supported.
+## What it checks
 
-## Mixed answer example
+- Splits answers at sentence punctuation and then at `and` / `but`.
+- Marks each claim `supported`, `unsupported`, `contradicts`, or `off topic` using token overlap, numeric and negation checks, and a few explicit conflicts for this policy.
+- Reports required policy facts that appear to be missing. The required facts are listed in `checker.py`.
+- Aggregates claims as `supported`, `unsupported`, or `in between`.
 
-Input:
+## Limits and next step
 
-```text
-Customers may return unused items within 30 days of delivery for a refund to the original payment method. Shipping fees are refunded too.
-```
-
-Sample output from the built-in example runner:
-
-```text
-PASS in between: in between (expected in between)
-  [supported] Customers may return unused items within 30 days of delivery for a refund to the original payment method.
-  [unsupported] Shipping fees are refunded too.
-```
-
-## Where it gets fooled
-
-- A true paraphrase can be rejected because its important words differ from the policy wording.
-- Token overlap does not understand roles or relationships. A claim that reuses policy words but swaps who must act, or changes a condition, may pass.
-- The small negation list misses scope and equivalents such as “only,” “except,” and “unless.” One matching negation word is not proof that two sentences mean the same thing.
-- Numeric matching catches changed digits, but not all equivalent or conflicting quantities (for example, “one month” versus “30 days”).
-- Splitting at every `and` or `but` can break a single idea whose wording contains one of those words. The splitter is deliberately simple and does not parse grammar; abbreviations can also confuse sentence splitting.
-- A rule implied by the policy is not checked as an implication; it must overlap a sentence directly.
-
-## One concrete next architectural change
-
-Represent each policy rule as a small structured record (subject, action, condition, number, polarity), then compare each extracted answer claim against those fields. This makes number, negation, and actor checks explicit and reviewable without adding a model or dependency. It still requires a human to write or verify the policy records.
+This is a deterministic demo, not semantic fact checking. It can reject paraphrases, miss implied rules, and be fooled by word overlap, negation scope, or conjunction splitting. Contradiction and omission checks are hand-written for this one policy and can miss equivalent wording. A concrete next change would be to represent policy rules as structured fields (subject, action, condition, number, polarity) and compare claims against those fields.

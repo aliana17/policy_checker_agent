@@ -13,5 +13,15 @@
     "name": "in between",
     "answer": "Customers may return unused items within 30 days of delivery for a refund to the original payment method. Shipping fees are refunded too.",
     "expected": "in between"
+  },
+  {
+    "name": "contradicts reference",
+    "answer": "Shipping fees are refundable.",
+    "expected": "unsupported"
+  },
+  {
+    "name": "off topic",
+    "answer": "The weather is sunny and the package is blue.",
+    "expected": "unsupported"
   }
 ]
